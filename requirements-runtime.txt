@@ -1,0 +1,4 @@
+# Runtime only. Use this when you are installing onto an assessment host and
+# do not want the test tooling.
+tqdm>=4.66
+PyYAML>=6.0

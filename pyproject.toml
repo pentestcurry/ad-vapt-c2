@@ -1,0 +1,101 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ad-vapt-c2"
+version = "3.6.0"
+description = "AD vulnerability assessment engines driving the ad-vapt-c2 dashboard"
+requires-python = ">=3.9"
+dependencies = [
+    # recon imports both of these optionally, behind HAS_TQDM / HAS_YAML flags
+    # (recon.py). Neither is required to run an engagement.
+    "tqdm>=4.66",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[tool.setuptools]
+# The three engines are standalone scripts, not an installable package. Listing
+# them here keeps `pip install -e .` from failing on auto-discovery while making
+# it explicit that they are top-level modules.
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q --strict-markers"
+markers = [
+    "network: test shells out to a real tool; deselected by default",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+# 12k lines of pre-existing style debt. Everything below is warn-only so the
+# linter informs rather than blocks; tighten as sections get cleaned up.
+exclude = [
+    "node_modules",
+    ".next",
+    "recon_output",
+    "attack_output",
+    "_snapshots",
+    "impacket_venv",
+]
+
+[tool.ruff.lint]
+# E = pycodestyle errors, F = pyflakes (undefined names, unused imports),
+# I = import sorting. Deliberately not D (pydocstyle) or ANN (annotations):
+# this codebase has thousands of unannotated functions and adding them is
+# churn, not signal.
+select = ["E", "F", "I"]
+ignore = [
+    "E501",   # line length is handled by the formatter, not the linter
+    "E741",   # `l` as a variable name — present throughout, not worth the diff
+    "E722",   # bare except — recon.py has several that are load-bearing
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The engines are executable scripts with side effects at import time in
+# recon.py; tests import them and that is expected.
+"tests/*" = ["E402"]
+
+# After the phase2a/phase2b split both scripts re-export the whole `ad_vapt`
+# surface, so that `phase2a_initial_exploitation.Logger` still resolves for
+# anything that used it. Most of those names are not referenced *within* the
+# file — that is precisely what a re-export is — and per-name `noqa` on a
+# 60-line import list buries the list in noise.
+"phase2a_initial_exploitation.py" = ["F401", "I001"]
+"phase2b_post_exploitation.py" = ["F401", "I001"]
+
+# I001 only: the generated import block is split by the `ad_vapt` bootstrap
+# `try`/`except`, which must run before the imports it guards. isort cannot
+# merge across a statement, and moving the imports above it would defeat it.
+"ad_vapt/*.py" = ["I001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ad_vapt"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = false
+warn_unused_configs = true
+# The scripts are dynamically typed by design; anything stricter produces
+# thousands of errors on code that is otherwise correct.
+ignore_missing_imports = true
+check_untyped_defs = false
+exclude = [
+    "node_modules",
+    ".next",
+    "recon_output",
+    "attack_output",
+    "_snapshots",
+    "impacket_venv",
+]

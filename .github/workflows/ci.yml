@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  typescript:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          DATABASE_URL: file:./prisma/dev.db
+
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -e ".[dev]"
+
+      # Linting is warn-only. 12k lines of pre-existing style debt; the point
+      # is to stop new problems, not to gate the build on old ones. Tighten
+      # these (drop the `|| true`, drop --exit-zero) as the backlog clears.
+      - run: ruff check --exit-zero .
+      - run: mypy recon.py phase2a_initial_exploitation.py phase2b_post_exploitation.py || true
+
+      - run: pytest
+
+  python-windows:
+    # The engines used to `import fcntl` at module scope, so they could not be
+    # imported on Windows at all — and the dashboard is developed there.
+    name: Python (Windows import safety)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -e ".[dev]"
+      - run: pytest

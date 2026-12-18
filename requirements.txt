@@ -1,0 +1,14 @@
+# Runtime dependencies for the three Python engines.
+#
+# Both are optional at runtime: recon.py imports them behind HAS_TQDM /
+# HAS_YAML flags and degrades gracefully if they are missing. They are listed
+# here because nothing else in the project declared them.
+tqdm>=4.66
+PyYAML>=6.0
+
+# Development / CI. Installed via `pip install -e ".[dev]"`; listed here so a
+# plain `pip install -r requirements.txt` also gives you a working test run.
+pytest>=8.0
+pytest-cov>=5.0
+ruff>=0.6
+mypy>=1.11

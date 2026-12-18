@@ -1,0 +1,67 @@
+# ── Engagement artifacts ────────────────────────────────────────────────
+# These contain live DCSync hash dumps, cracked credentials and AS-REP
+# plaintext. They must never be committed.
+recon_output/
+attack_output/
+impacket_venv/
+*.ntds
+*.sam
+
+# ── Secrets / local config ──────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ── Wave 1 fallback raw-output store (verbatim 0600 run copies) ─────────
+# Only used when the XDG state dir is unavailable; contents equivalent to
+# the pre-redaction rawOutput column, so never commit.
+.runtime/
+
+# ── Database ────────────────────────────────────────────────────────────
+# Since Wave 1 PhaseRun.rawOutput is redacted at rest (lib/redact.ts) and the
+# verbatim copies live in the runtime user's state dir — but SQLite still
+# stores other engagement detail, so it stays out of version control.
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+prisma/*.db
+prisma/*.db-journal
+
+# ── Node / Next.js ──────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# ── Python ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# ── Verification snapshots ──────────────────────────────────────────────
+# Pre-refactor file snapshots taken during the Phase 4 split. Large, and only
+# meaningful to the machine that produced them.
+_snapshots/
+
+# ── Editor / OS ─────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Playwright — browser binaries are re-downloaded by `npm run gui`
+.playwright/
+.gui-shots/
+*.log

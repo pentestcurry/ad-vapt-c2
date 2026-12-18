@@ -1,0 +1,90 @@
+// AD-VAPT C2 — Prisma Schema (SQLite — zero server setup)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enum type — stored as String with validation in app layer.
+// Valid JobStatus values: PENDING | RUNNING | COMPLETED | FAILED | ABORTED
+// Valid Phase values:     RECON   | PHASE2A  | PHASE2B
+
+/// Top-level engagement / scan job.
+model ScanJob {
+  id                String     @id @default(cuid())
+  name              String
+  targetSubnet      String?
+  dcIp              String?
+  domain            String?
+  outputDir         String?
+  notes             String?
+  status            String     @default("PENDING")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  phaseRuns         PhaseRun[]
+  engagementReport  String?    // JSON-serialised EngagementReport
+
+  /// Dashboard list is ORDER BY createdAt DESC.
+  @@index([createdAt])
+  @@map("scan_jobs")
+}
+
+/// A single execution of one phase script against a ScanJob.
+model PhaseRun {
+  id          String    @id @default(cuid())
+  scanJobId   String
+  scanJob     ScanJob   @relation(fields: [scanJobId], references: [id], onDelete: Cascade)
+  phase       String                        // RECON | PHASE2A | PHASE2B
+  scriptPath  String
+  cliArgs     String                        // JSON-serialised string[]
+  rawOutput   String?
+  /// Size (bytes) of the verbatim captured output at finish() time. Lets the
+  /// list endpoints report "12kb output" without SELECTing the body itself —
+  /// rawOutput can be multiple MB per row. NULL for rows that never captured
+  /// anything (and for pre-migration rows the backfill could not size).
+  outputBytes Int?
+  exitCode    Int?
+  pid         Int?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  status      String    @default("PENDING")
+  aiReview    AiReview?
+
+  /// Hot path: list/refresh by engagement, newest first — and the scan-status
+  /// rollup, which reads the latest run per phase for one engagement.
+  @@index([scanJobId, startedAt])
+  @@map("phase_runs")
+}
+
+/// AI-generated analysis produced by the Ollama bridge.
+model AiReview {
+  id               String   @id @default(cuid())
+  phaseRunId       String   @unique
+  phaseRun         PhaseRun @relation(fields: [phaseRunId], references: [id], onDelete: Cascade)
+  executiveSummary String
+  criticalFindings String                   // JSON-serialised CriticalFinding[]
+  nextSteps        String                   // JSON-serialised string[]
+  rawResponse      String?
+  model            String   @default("llama3")
+  tokensUsed       Int?
+  createdAt        DateTime @default(now())
+
+  @@map("ai_reviews")
+}
+
+/// Singleton global configuration (id is always "singleton").
+model Settings {
+  id            String   @id @default("singleton")
+  ollamaUrl     String   @default("http://localhost:11434")
+  ollamaModel   String   @default("llama3.1:latest")
+  scriptsDir    String   @default("/opt/ad-vapt")
+  outputBaseDir String   @default("/opt/ad-vapt/output")
+  pythonBin     String   @default("python3")
+  updatedAt     DateTime @updatedAt
+
+  @@map("settings")
+}

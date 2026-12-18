@@ -1,0 +1,545 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS custom properties ─────────────────────────────────────────────────────
+   DENSE OPERATOR CONSOLE.
+
+   The previous theme was navy-on-navy: every surface was a shade of blue, so
+   nothing separated from anything else and the accent colour was used to mean
+   "interactive" *and* "selected" *and* "this is the current page". Three rules
+   govern this palette:
+
+     1. Chrome is neutral grey. Colour is reserved for STATUS (running / done /
+        failed / pending) and for nothing else, so a coloured element always
+        carries information.
+     2. Contrast steps are large and deliberate. --tx3 is the *quietest* readable
+        grey, not a "faint" grey; the old value (#6b7b97 on #060913) was below
+        the comfortable reading threshold for body text.
+     3. Corners are 4px, not 18-28px. Large radii on every surface is what made
+        the old layout read as a page of floating pills with no grouping.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --bg:         #0d0f12;   /* app background — near-black neutral */
+  --bg-side:    #121519;   /* sidebar, one step up from the page */
+  --bg-panel:   #171a1f;   /* panels and cards */
+  --bg-hover:   #1e2229;   /* interactive hover */
+  --bg-select:  #262b33;   /* selected row */
+  --bg-input:   #0a0c0f;   /* inputs sit *below* the page, like a terminal */
+  --bd:         #262a31;   /* hairline border */
+  --bd-hover:   #3d444e;   /* border on hover */
+  --bd-focus:   #4d9fff;   /* focus ring */
+  --tx:         #e8eaed;   /* primary text */
+  --tx2:        #a2a9b4;   /* secondary text */
+  --tx3:        #767e8a;   /* tertiary — still legible, unlike the old value */
+  --ac:         #4d9fff;   /* interactive accent */
+  --ac-dim:     rgba(77,159,255,0.12);
+  --ac-bd:      rgba(77,159,255,0.45);
+  --title-bar:  #0a0c0f;
+
+  /* Status colours — the ONLY place colour means something. */
+  --st-run:     #fbbf24;   /* running / in progress */
+  --st-ok:      #4ade80;   /* done / succeeded */
+  --st-err:     #f87171;   /* failed / compromised */
+  --st-idle:    #767e8a;   /* pending / not started */
+}
+
+html.light {
+  --bg:         #f7f8fa;
+  --bg-side:    #ffffff;
+  --bg-panel:   #ffffff;
+  --bg-hover:   #eef1f5;
+  --bg-select:  #e3ebf7;
+  --bg-input:   #ffffff;
+  --bd:         #d8dde4;
+  --bd-hover:   #b4bcc7;
+  --bd-focus:   #1a6fd4;
+  --tx:         #16191d;
+  --tx2:        #454b54;
+  --tx3:        #6b727c;
+  --ac:         #1a6fd4;
+  --ac-dim:     rgba(26,111,212,0.10);
+  --ac-bd:      rgba(26,111,212,0.35);
+  --title-bar:  #f2f4f7;
+
+  --st-run:     #b45309;
+  --st-ok:      #15803d;
+  --st-err:     #b91c1c;
+  --st-idle:    #6b727c;
+}
+
+@layer base {
+  * { border-color: var(--bd); box-sizing: border-box; }
+
+  html {
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--tx);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    /* Flat, not gradient. The old radial glows were decorative and cost a repaint
+       of the whole viewport; a dense console wants an even ground so rows read
+       as a table rather than as cards floating on a background. */
+    background: var(--bg);
+    color: var(--tx);
+  }
+  main { background: var(--bg); }
+
+  /* ── Core alias overrides (theme-aware via CSS vars) ─────────────────────── */
+  .bg-surface-950, .bg-abyss  { background-color: var(--bg)        !important; }
+  .bg-surface-900, .bg-void   { background-color: var(--bg-side)   !important; }
+  .bg-surface-800, .bg-pit    { background-color: var(--bg-panel)  !important; }
+  .bg-surface-700, .bg-cave   { background-color: var(--bg-input)  !important; }
+  .border-surface-700,
+  .border-wire                { border-color:     var(--bd)         !important; }
+  .border-fence               { border-color:     var(--bd-hover)   !important; }
+  .text-ink                   { color:            var(--tx)         !important; }
+  .text-mist                  { color:            var(--tx2)        !important; }
+  .text-ghost                 { color:            var(--tx3)        !important; }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     LIGHT MODE — comprehensive overrides so nothing is invisible on white
+     ════════════════════════════════════════════════════════════════════════════ */
+
+  /* Section headings */
+  html.light .section-head { color: var(--tx3) !important; }
+
+  /* arc-* text — light-mode readable blue */
+  html.light .text-arc-300,
+  html.light .text-arc-400  { color: var(--ac) !important; }
+
+  /* arc-* backgrounds — replace dark navy tints with light blue tints */
+  html.light .bg-arc-400\/5,
+  html.light .bg-arc-400\/10,
+  html.light .bg-arc-400\/20,
+  html.light .bg-arc-900\/20,
+  html.light .bg-arc-900\/30  { background-color: color-mix(in srgb, var(--ac) 8%, transparent) !important; }
+
+  /* arc-* borders — visible on white */
+  html.light .border-arc-600,
+  html.light .border-arc-700,
+  html.light .border-arc-700\/40,
+  html.light .border-arc-700\/50  { border-color: color-mix(in srgb, var(--ac) 28%, transparent) !important; }
+
+  /* pit opacity variants */
+  html.light .bg-pit\/20,
+  html.light .bg-pit\/30,
+  html.light .bg-pit\/40,
+  html.light .bg-pit\/60  { background-color: var(--bg-hover) !important; }
+
+  /* Black/dark tint overlays used in code/terminal blocks */
+  html.light .bg-black\/50,
+  html.light .bg-black\/60  { background-color: #eef6fa !important; }
+
+  /* Command preview / code boxes */
+  html.light pre  { background-color: var(--bg-input) !important; color: var(--tx) !important; border-color: var(--bd) !important; }
+  html.light code { color: var(--ac) !important; }
+  html.light .text-emerald-400 { color: #16a34a !important; }
+  html.light .text-arc-300.break-all { color: var(--ac) !important; }
+
+  /* Terminal / finding evidence blocks */
+  html.light .border-gray-700\/40 { border-color: var(--bd) !important; }
+  html.light .bg-pit\/60 { background-color: var(--bg-hover) !important; }
+
+  /* Signal colours on white */
+  html.light .text-signal-red    { color: #dc2626 !important; }
+  html.light .text-signal-yellow { color: #d97706 !important; }
+  html.light .text-signal-green  { color: #16a34a !important; }
+  html.light .text-signal-orange { color: #ea580c !important; }
+
+  html.light .border-signal-red\/40,
+  html.light .border-red-700\/50  { border-color: rgba(220,38,38,0.3)  !important; }
+  html.light .bg-signal-red\/5,
+  html.light .bg-red-900\/10      { background-color: rgba(220,38,38,0.05) !important; }
+  html.light .border-signal-yellow\/40,
+  html.light .border-orange-700\/40  { border-color: rgba(217,119,6,0.3)  !important; }
+  html.light .bg-signal-yellow\/5,
+  html.light .bg-orange-900\/10   { background-color: rgba(217,119,6,0.05) !important; }
+
+  /* Panels & cards */
+  html.light .panel,
+  html.light .panel-flat {
+    background: #ffffff !important;
+    border-color: var(--bd) !important;
+    box-shadow: 0 2px 10px rgba(96,79,54,0.08) !important;
+  }
+
+  /* Main content area background — light blue-grey like Image 2 */
+  html.light main {
+    background:
+      radial-gradient(circle at top right, rgba(192,220,194,0.28), transparent 26%),
+      radial-gradient(circle at top left, rgba(241,221,195,0.35), transparent 24%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%) !important;
+  }
+  html.light body {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%) !important;
+  }
+
+  /* Sidebar follows the theme. It used to be pinned dark in light mode; that was
+     a holdover from when the two themes were unrelated palettes. */
+  html.light aside {
+    background: var(--bg-side) !important;
+    border-color: var(--bd) !important;
+  }
+
+  /* Typography refinements */
+  html.light h1, html.light h2, html.light h3 { color: var(--tx) !important; }
+  html.light .text-ink   { color: var(--tx) !important; }
+  html.light .text-mist  { color: var(--tx2) !important; }
+  html.light .text-ghost { color: var(--tx3) !important; }
+
+  /* Inputs in light mode */
+  html.light input, html.light textarea, html.light select {
+    background-color: #ffffff !important;
+    border-color: var(--bd) !important;
+    color: var(--tx) !important;
+  }
+  html.light input:focus, html.light textarea:focus, html.light select:focus {
+    border-color: var(--ac) !important;
+    outline-color: var(--ac) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 12%, transparent) !important;
+  }
+
+  /* Tables */
+  html.light table thead { background-color: var(--bg-side) !important; }
+  html.light table th { color: var(--tx3) !important; font-size: 11px !important; text-transform: uppercase; letter-spacing: 0.05em; }
+  html.light table td { color: var(--tx) !important; border-color: var(--bd) !important; }
+  html.light table tr:hover td { background-color: var(--bg-hover) !important; }
+
+  /* Badges / chips in light */
+  html.light .chip-arc {
+    background: color-mix(in srgb, var(--ac) 8%, transparent) !important;
+    border-color: color-mix(in srgb, var(--ac) 18%, transparent) !important;
+    color: var(--ac) !important;
+  }
+
+  /* cmd-input-wrap */
+  html.light .cmd-input-wrap {
+    background-color: #ffffff !important;
+    border-color: var(--bd) !important;
+  }
+  html.light .cmd-input-wrap:focus-within { border-color: var(--ac) !important; }
+  html.light .cmd-prefix { color: var(--tx3) !important; }
+  html.light .cmd-input  { color: var(--tx) !important; }
+
+  /* Scrollbars */
+  html.light ::-webkit-scrollbar-thumb { background: #c1c1c1; }
+
+  /* ── Scrollbars dark ─────────────────────────────────────────────────────── */
+  ::-webkit-scrollbar        { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track  { background: transparent; }
+  ::-webkit-scrollbar-thumb  { background: #424242; }
+  ::-webkit-scrollbar-thumb:hover { background: #686868; }
+
+  ::selection { background: rgba(26,115,232,0.2); }
+
+  /* ── Inputs ──────────────────────────────────────────────────────────────── */
+  input, textarea, select {
+    background-color: var(--bg-input);
+    color: var(--tx);
+    border: 1px solid var(--bd);
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--bd-focus);
+    outline: 1px solid var(--bd-focus);
+  }
+  input::placeholder, textarea::placeholder { color: var(--tx3); }
+}
+
+@layer utilities {
+  .text-term-green  { color: #4ade80; }
+  .text-term-red    { color: #f87171; }
+  .text-term-yellow { color: #fbbf24; }
+  .text-term-cyan   { color: #9cdcfe; }
+  .font-tabular { font-variant-numeric: tabular-nums; }
+  .cursor-blink::after {
+    content: '▋';
+    animation: blink 1s step-end infinite;
+    color: #4ade80;
+  }
+}
+
+/* Respect the OS "reduce motion" setting. Nothing here removes feedback — colours
+   and content are unaffected — it only stops movement. The sidebar is the one that
+   matters: it animates `width`, which re-lays-out on every frame, so for a user who
+   has asked for less motion that expand is both the most expensive animation on the
+   page and the one they least want to see.
+   `transition-duration: 0.01ms` rather than `none` so transitionend/animationend
+   handlers still fire; a component waiting on one of those would otherwise hang. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+
+  /* ── Section heading ──────────────────────────────────────────────────────── */
+  .section-head {
+    @apply text-[10px] font-semibold uppercase tracking-[0.14em];
+    color: var(--tx3);
+  }
+
+  /* ── Panels ─────────────────────────────────────────────────────────────────
+     Flat fill, 1px hairline, 4px corner, no drop shadow. The old treatment
+     (18px radius + inset highlight + 48px blurred shadow) made every surface
+     look like a floating glass tile. Separation now comes from a 1px border and
+     a single step of lightness, which is cheaper to paint and reads as a table. */
+  .panel,
+  .panel-flat {
+    border: 1px solid var(--bd);
+    border-radius: 4px;
+  }
+  .panel      { background: var(--bg-panel); }
+  .panel-flat { background: var(--bg-side); }
+
+  .page-shell {
+    @apply border p-4 md:p-5;
+    border-radius: 4px;
+    border-color: var(--bd);
+    background: var(--bg-panel);
+  }
+
+  .section-card {
+    @apply border p-4;
+    border-radius: 4px;
+    border-color: var(--bd);
+    background: var(--bg-panel);
+  }
+
+  .tab-pill {
+    @apply px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.12em] transition-colors;
+    color: var(--tx3);
+    border: 1px solid transparent;
+    border-radius: 3px;
+  }
+
+  .tab-pill-active {
+    background: var(--ac-dim);
+    color: var(--ac);
+    border-color: var(--ac-bd);
+  }
+
+  .soft-button {
+    @apply inline-flex items-center justify-center gap-2 border px-3 py-1.5 text-xs font-medium transition-colors;
+    border-radius: 3px;
+    border-color: var(--bd);
+    color: var(--tx2);
+    background: var(--bg-panel);
+  }
+
+  .soft-button:hover {
+    border-color: var(--bd-hover);
+    color: var(--tx);
+    background: var(--bg-hover);
+  }
+
+  .primary-button {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold transition-colors;
+    border-radius: 3px;
+    color: #0d0f12;
+    background: var(--ac);
+  }
+
+  .primary-button:hover { filter: brightness(1.12); }
+  .primary-button:active { filter: brightness(0.92); }
+  .primary-button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Option tile — a selectable row, not a card. This is the single biggest
+     density win in the app: the attack-chain list used 80px of height per row
+     to show one line of text. */
+  .option-tile {
+    @apply border px-3 py-2.5 text-left transition-colors;
+    border-radius: 3px;
+    border-color: var(--bd);
+    background: var(--bg-panel);
+  }
+
+  .option-tile:hover {
+    border-color: var(--bd-hover);
+    background: var(--bg-hover);
+  }
+
+  .option-tile-active {
+    border-color: var(--ac-bd);
+    background: var(--ac-dim);
+  }
+
+  /* ── Command inputs ───────────────────────────────────────────────────────── */
+  .cmd-input-wrap {
+    @apply flex items-center gap-2 px-3 py-2 transition-colors;
+    border-radius: 3px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--bd);
+  }
+  .cmd-input-wrap:focus-within { border-color: var(--bd-focus); }
+  .cmd-prefix { color: var(--tx3); @apply text-xs font-mono shrink-0 uppercase tracking-wider; }
+  .cmd-input  { background: transparent; color: var(--tx); @apply flex-1 text-sm font-mono outline-none; }
+  .cmd-input::placeholder { color: var(--tx3); }
+
+  /* ── Status chips ─────────────────────────────────────────────────────────
+     Square, tight, monospace. These are the primary colour carrier in the
+     console: green = done, amber = running, red = failed. The accent blue is
+     deliberately NOT used for state, so blue on screen always means
+     "interactive" and never "this row happens to be selected". */
+  .chip { @apply inline-flex items-center px-2 py-0.5 text-[10px] font-mono border tracking-wider uppercase; border-radius: 2px; }
+
+  .chip-arc {
+    @apply inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider;
+    border-radius: 2px;
+    border: 1px solid var(--ac-bd);
+    background: var(--ac-dim);
+    color: var(--ac);
+  }
+  .chip-red {
+    @apply inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider;
+    border-radius: 2px;
+    border: 1px solid var(--st-err);
+    background: color-mix(in srgb, var(--st-err) 12%, transparent);
+    color: var(--st-err);
+  }
+  .chip-green {
+    @apply inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider;
+    border-radius: 2px;
+    border: 1px solid var(--st-ok);
+    background: color-mix(in srgb, var(--st-ok) 12%, transparent);
+    color: var(--st-ok);
+  }
+  .chip-yellow {
+    @apply inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider;
+    border-radius: 2px;
+    border: 1px solid var(--st-run);
+    background: color-mix(in srgb, var(--st-run) 12%, transparent);
+    color: var(--st-run);
+  }
+  html.light .chip-yellow {
+    color: #d97706;
+    border-color: rgba(217,119,6,0.35);
+    background: rgba(217,119,6,0.06);
+  }
+
+  /* ── Status dots ──────────────────────────────────────────────────────────── */
+  .status-dot-live { @apply inline-block h-1.5 w-1.5 rounded-full shrink-0 animate-pulse; background: #4ade80; }
+  .status-dot-err  { @apply inline-block h-1.5 w-1.5 rounded-full shrink-0; background: #f87171; }
+  .status-dot-warn { @apply inline-block h-1.5 w-1.5 rounded-full shrink-0; background: #fbbf24; }
+  .status-dot-idle { @apply inline-block h-1.5 w-1.5 rounded-full shrink-0; background: var(--tx3); }
+}
+
+  /* ── Dashboard cards ─────────────────────────────────────────────────────── */
+  .dash-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--bd);
+    border-radius: 4px;
+    padding: 0.875rem 1rem;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+  .dash-card:hover {
+    border-color: var(--bd-hover);
+    background: var(--bg-hover);
+  }
+  .dash-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--tx3); margin-bottom: 2px;
+  }
+  .dash-value {
+    font-size: 1.75rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums;
+  }
+  .dash-sub { font-size: 11px; color: var(--tx3); margin-top: 4px; font-family: monospace; }
+  .dash-icon-wrap {
+    width: 32px; height: 32px; border-radius: 3px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* These aliases used to be forced transparent in light mode, which stripped the
+     background off every input and selector and left bare text floating on the
+     page. The tokens now resolve correctly per theme, so the override is gone —
+     the alias block at the top of this file handles both themes. */
+  html.light .bg-void,
+  html.light .bg-abyss,
+  html.light .bg-surface-950 {
+    background-color: var(--bg-side) !important;
+  }
+
+  html.light .bg-pit,
+  html.light .bg-surface-800,
+  html.light .bg-surface-900 {
+    background-color: #ffffff !important;
+  }
+
+  /* ── Gray text scale — near-white grays are invisible on light backgrounds ── */
+  html.light .text-gray-100 { color: var(--tx)  !important; }
+  html.light .text-gray-200 { color: var(--tx)  !important; }
+  html.light .text-gray-300 { color: var(--tx2) !important; }
+  html.light .text-gray-400 { color: var(--tx2) !important; }
+  html.light .text-gray-500 { color: var(--tx3) !important; }
+  html.light .text-gray-600 { color: var(--tx3) !important; }
+
+  /* Hover states that would bleach text to near-white */
+  html.light .hover\:text-gray-100:hover { color: var(--tx)  !important; }
+  html.light .hover\:text-gray-300:hover { color: var(--tx)  !important; }
+
+  /* ── Terminal / accent text — use the light-mode accent (green) ────────────── */
+  html.light .text-terminal-300,
+  html.light .text-terminal-400,
+  html.light .text-terminal-500 { color: var(--ac) !important; }
+
+  html.light .bg-terminal-400\/10  { background-color: var(--ac-dim) !important; }
+  html.light .hover\:bg-terminal-400\/20:hover { background-color: color-mix(in srgb, var(--ac) 14%, transparent) !important; }
+  html.light .bg-terminal-900\/60  { background-color: color-mix(in srgb, var(--ac) 12%, transparent) !important; }
+  html.light .border-terminal-700  { border-color: var(--ac-bd) !important; }
+  html.light .border-terminal-600  { border-color: var(--ac-bd) !important; }
+
+  /* ── Severity badge colors — light tinted backgrounds with dark text ─────── */
+  html.light .bg-red-900\/60    { background-color: #fee2e2 !important; }
+  html.light .text-red-300      { color: #b91c1c   !important; }
+  html.light .border-red-700    { border-color: #fca5a5 !important; }
+
+  html.light .bg-orange-900\/60 { background-color: #ffedd5 !important; }
+  html.light .text-orange-300   { color: #c2410c   !important; }
+  html.light .border-orange-700 { border-color: #fdba74 !important; }
+
+  html.light .bg-yellow-900\/60 { background-color: #fef9c3 !important; }
+  html.light .text-yellow-300   { color: #92400e   !important; }
+  html.light .border-yellow-700,
+  html.light .border-yellow-600 { border-color: #fde68a !important; }
+
+  html.light .bg-blue-900\/60   { background-color: #dbeafe !important; }
+  html.light .text-blue-300     { color: #1e40af   !important; }
+  html.light .border-blue-700   { border-color: #93c5fd !important; }
+
+  html.light .bg-red-950        { background-color: #fef2f2 !important; }
+  html.light .text-red-100      { color: #7f1d1d   !important; }
+  html.light .border-red-800    { border-color: #fca5a5 !important; }
+
+  /* ── Surface scale gaps not covered by alias map ──────────────────────────── */
+  html.light .bg-surface-600    { background-color: var(--bd) !important; }
+  html.light .border-surface-600 { border-color: var(--bd) !important; }
+  html.light .border-surface-500 { border-color: var(--bd-hover) !important; }
+  html.light .hover\:border-surface-500:hover { border-color: var(--bd-hover) !important; }
+  html.light .hover\:bg-surface-800:hover { background-color: var(--bg-hover) !important; }
+  html.light .hover\:bg-surface-700:hover { background-color: var(--bg-hover) !important; }
+
+  /* ── Tabs — active pill and hover ─────────────────────────────────────────── */
+  html.light [data-state="active"].data-\[state\=active\]\:bg-surface-700 {
+    background-color: #ffffff !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.10) !important;
+  }
+  html.light [data-state="active"].data-\[state\=active\]\:text-terminal-400 {
+    color: var(--ac) !important;
+  }
+
+  /* ── Select dropdown focus ─────────────────────────────────────────────────── */
+  html.light .focus\:bg-surface-700:focus { background-color: #f0f7f4 !important; }
+  html.light .focus\:text-white:focus     { color: var(--tx) !important; }
+
+  /* ── Destructive button tints ──────────────────────────────────────────────── */
+  html.light .bg-red-500\/10 { background-color: #fff0f0 !important; }
+  html.light .border-red-700\/30 { border-color: rgba(220,38,38,0.25) !important; }
+  html.light .text-red-400   { color: #dc2626 !important; }
